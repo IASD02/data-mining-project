@@ -15,3 +15,9 @@ Notes:
 - constructor form uses race-level means, prior 5 races only
 - `constructor_standings_pts_entering` resets to 0 at round 1 of each season
 
+## Analysis thresholds (v1)
+
+- association rules amended 2026-11-27: support 0.02 (A) / 0.05 (B),
+  confidence ≥ 0.35, lift ≥ 1.2 — original conf 0.6 was unattainable for
+  positive outcomes under the 4-way finish_tier split (best antecedent conf
+  0.37 vs base win 0.047 / podium 0.095). See `docs/methods/association.md`.
