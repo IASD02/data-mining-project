@@ -83,3 +83,15 @@ ALLOWED_FEATURES = frozenset(
         "circuitRef",
     }
 )
+
+
+def assert_leak_free(columns) -> None:
+    cols = list(columns)
+    post = [c for c in cols if c in POST_RACE_COLS]
+    if post:
+        raise AssertionError(
+            f"post-race columns are labels/metrics, never features: {post}"
+        )
+    unknown = [c for c in cols if c not in ALLOWED_FEATURES]
+    if unknown:
+        raise AssertionError(f"columns not in pre-race whitelist: {unknown}")
