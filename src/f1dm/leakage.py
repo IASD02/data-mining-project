@@ -29,3 +29,57 @@ POST_RACE_COLS = frozenset(
         "finish_tier",
     }
 )
+
+ALLOWED_FEATURES = frozenset(
+    {
+        # --- driver-race features (pre-race knowledge only) ---
+        "grid",
+        "pit_lane_start",
+        "grid_tier",
+        "qual_pos",
+        "qual_q1_s",
+        "qual_q2_s",
+        "qual_q3_s",
+        "constructor_form",
+        "constructor_standings_pts_entering",
+        "team_tier",
+        "driver_form_pct",
+        "driver_starts_entering",
+        "age_entering",
+        "era_band",
+        "year",
+        "round",
+        "circuit_id",
+        "circuit_alt",
+        # --- driver profiles (clustering inputs; historical aggregates) ---
+        "n_races",
+        "starts",
+        "win_rate",
+        "podium_rate",
+        "top10_rate",
+        "dnf_rate",
+        "qual_beat_rate",
+        "avg_pos_gain",
+        "pos_sd",
+        "z_win",
+        "z_podium",
+        "z_top10",
+        "z_dnf",
+        "z_qual_beat",
+        "z_pos_gain",
+        "z_pos_sd",
+        # --- teammate pairs (leaderboard metrics) ---
+        "shared_races",
+        "quali_win_rate",
+        "race_battle_win_rate",
+        "points_pct_diff",
+        "wilcoxon_p",
+        "partner_driverId",
+        # --- identifiers / grouping keys ---
+        "driverId",
+        "constructorId",
+        "raceId",
+        "resultId",
+        "circuitRef",
+    }
+)
