@@ -93,3 +93,67 @@ def test_grid_zero_becomes_nan_with_flag(driver_race):
     assert merged["grid"].isna().all()
     assert merged["pit_lane_start"].all()
     assert not driver_race.loc[driver_race["grid"].notna(), "pit_lane_start"].any()
+
+
+# ---- profiles ----
+
+
+def test_profiles_rates_are_consistent(master):
+    profiles = build_profiles(master)
+    assert set(profiles.columns) >= {
+        "driverId", "year", "era_band", "n_races",
+        "win_rate", "podium_rate", "top10_rate", "dnf_rate",
+        "qual_beat_rate", "avg_pos_gain", "pos_sd",
+        "z_win", "z_dnf",
+    }
+    for col in ["win_rate", "podium_rate", "top10_rate", "dnf_rate"]:
+        assert profiles[col].between(0, 1).all()
+    assert (profiles["n_races"] >= 1).all()
+
+    sample = profiles.sample(40, random_state=0)
+    for _, row in sample.iterrows():
+        races = master[
+            (master["driverId"] == row["driverId"]) & (master["year"] == row["year"])
+        ]
+        assert row["n_races"] == len(races)
+        assert row["win_rate"] == pytest.approx((races["finish_tier"] == "win").mean())
+        assert row["dnf_rate"] == pytest.approx(races["is_dnf"].mean())
+
+
+def test_profiles_are_era_normalized(master):
+    profiles = build_profiles(master)
+    for band, grp in profiles.groupby("era_band"):
+        assert grp["z_win"].mean() == pytest.approx(0.0, abs=1e-9)
+        assert grp["z_win"].std(ddof=0) == pytest.approx(1.0, abs=1e-9)
+
+
+def test_career_profiles(master):
+    career = build_career_profiles(master)
+    assert (career["n_races"] >= 1).all()
+    assert career.duplicated(subset=["driverId"]).sum() == 0
+    assert career["era_band"].notna().all()
+
+
+# ---- teammate pairs ----
+
+
+def test_teammate_pairs_respect_minimum(master):
+    pairs = build_teammate_pairs(master, min_shared=8)
+    assert len(pairs) > 100, "expected many qualifying teammate pairings"
+    assert (pairs["shared_races"] >= 8).all()
+    assert pairs["race_battle_win_rate"].between(0, 1).all()
+    assert pairs["quali_win_rate"].between(0, 1).all()
+    assert pairs["points_pct_diff"].between(-1, 1).all()
+    p = pairs["wilcoxon_p"].dropna()
+    assert ((p >= 0) & (p <= 1)).all()
+
+
+def test_teammate_threshold_actively_filters(master):
+    len8 = len(build_teammate_pairs(master, min_shared=8))
+    len20 = len(build_teammate_pairs(master, min_shared=20))
+    assert len20 < len8
+
+
+def test_teammate_pairs_have_real_gap(master):
+    pairs = build_teammate_pairs(master, min_shared=8)
+    assert pairs["shared_races"].max() >= 15
