@@ -82,6 +82,8 @@ def _zscore_within_era(s: pd.Series, band: pd.Series) -> pd.Series:
         return (g - mu) / sd
 
     return s.groupby(band, dropna=False).transform(z)
+
+
 # --------------------------------------------------------------- driver-race
 
 
@@ -164,6 +166,7 @@ def build_driver_race(master: pd.DataFrame) -> pd.DataFrame:
         raise AssertionError(f"feature columns missing from table: {missing}")
     return df
 
+
 # ----------------------------------------------------------------- profiles
 
 
@@ -223,6 +226,83 @@ def build_profiles(master: pd.DataFrame, scope: str = "season") -> pd.DataFrame:
     return base
 
 
-
 def build_career_profiles(master: pd.DataFrame) -> pd.DataFrame:
     return build_profiles(master, scope="career")
+
+
+# ----------------------------------------------------------- teammate pairs
+
+
+def build_teammate_pairs(
+    master: pd.DataFrame, min_shared: int = 8, min_classified: int = 5
+) -> pd.DataFrame:
+    df = master.sort_values(["year", "round", "positionOrder"])
+    rows = []
+    for (year, cid), grp in df.groupby(["year", "constructorId"]):
+        drivers = grp["driverId"].unique()
+        if len(drivers) < 2:
+            continue
+        by_driver = {d: set(g["raceId"]) for d, g in grp.groupby("driverId")}
+        for drv in drivers:
+            shared_candidates = [
+                (len(by_driver[drv] & by_driver[other]), other)
+                for other in drivers
+                if other != drv
+            ]
+            n_shared, partner = max(shared_candidates, key=lambda t: (-t[0], t[1]))
+            shared = sorted(by_driver[drv] & by_driver[partner])
+            if n_shared < min_shared:
+                continue
+
+            a = grp[grp["driverId"] == drv].set_index("raceId")
+            b = grp[grp["driverId"] == partner].set_index("raceId")
+
+            both_class = [
+                r for r in shared if not a.at[r, "is_dnf"] and not b.at[r, "is_dnf"]
+            ]
+            if len(both_class) < min_classified:
+                continue
+
+            pos_a = a.loc[both_class, "positionOrder"].astype(float)
+            pos_b = b.loc[both_class, "positionOrder"].astype(float)
+            battle = float((pos_a < pos_b).mean())
+
+            pts_a = a.loc[shared, "points"].sum()
+            pts_b = b.loc[shared, "points"].sum()
+            denom = pts_a + pts_b
+            pct_diff = (pts_a - pts_b) / denom if denom > 0 else 0.0
+
+            qual_shared = [
+                r
+                for r in shared
+                if pd.notna(a.at[r, "qual_pos"]) and pd.notna(b.at[r, "qual_pos"])
+            ]
+            if len(qual_shared) < min_classified:
+                continue
+            q_a = a.loc[qual_shared, "qual_pos"].astype(float)
+            q_b = b.loc[qual_shared, "qual_pos"].astype(float)
+            quali_win = float((q_a < q_b).mean())
+
+            try:
+                _, p_value = wilcoxon(pos_a, pos_b)
+            except ValueError:
+                p_value = np.nan
+
+            rows.append(
+                {
+                    "year": year,
+                    "constructorId": cid,
+                    "driverId": drv,
+                    "partner_driverId": partner,
+                    "shared_races": int(n_shared),
+                    "classified_shared": len(both_class),
+                    "quali_shared": len(qual_shared),
+                    "quali_win_rate": quali_win,
+                    "race_battle_win_rate": battle,
+                    "points_pct_diff": pct_diff,
+                    "wilcoxon_p": p_value,
+                }
+            )
+    return pd.DataFrame(rows).sort_values(
+        ["year", "constructorId", "driverId"]
+    ).reset_index(drop=True)
