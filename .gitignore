@@ -1,0 +1,12 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+
+# Notebooks
+.ipynb_checkpoints/
+
+# Local delivery artifacts (share packaging, not project source)
+02_features_and_eda/
+khoubeib.zip
