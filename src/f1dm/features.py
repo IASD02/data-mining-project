@@ -164,3 +164,61 @@ def build_driver_race(master: pd.DataFrame) -> pd.DataFrame:
         raise AssertionError(f"feature columns missing from table: {missing}")
     return df
 
+# ----------------------------------------------------------------- profiles
+
+
+def build_profiles(master: pd.DataFrame, scope: str = "season") -> pd.DataFrame:
+    if scope not in {"season", "career"}:
+        raise ValueError("scope must be 'season' or 'career'")
+    df = master.copy()
+    df["_race_order"] = _race_order(df)
+    keys = ["driverId", "year"] if scope == "season" else ["driverId"]
+
+    base = df.groupby(keys, as_index=False).agg(
+        n_races=("resultId", "count"),
+        win_rate=("finish_tier", lambda s: (s == "win").mean()),
+        podium_rate=("finish_tier", lambda s: (s == "podium").mean()),
+        top10_rate=("finish_tier", lambda s: (s == "top10").mean()),
+        dnf_rate=("is_dnf", "mean"),
+    )
+
+    qual_ok = df[df["qual_pos"].notna()].copy()
+    qual_ok["beat"] = (qual_ok["positionOrder"] < qual_ok["qual_pos"]).astype(float)
+    qual_rate = qual_ok.groupby(keys, as_index=False).agg(
+        qual_beat_rate=("beat", "mean")
+    )
+    base = base.merge(qual_rate, on=keys, how="left")
+
+    fin = df[(~df["is_dnf"]) & (df["grid"] > 0)].copy()
+    fin["gain"] = fin["grid"] - fin["positionOrder"]
+    gain = fin.groupby(keys, as_index=False).agg(avg_pos_gain=("gain", "mean"))
+    base = base.merge(gain, on=keys, how="left")
+
+    classified = df[~df["is_dnf"]]
+    sd = classified.groupby(keys, as_index=False).agg(
+        pos_sd=("positionOrder", "std")
+    )
+    base = base.merge(sd, on=keys, how="left")
+
+    base["starts"] = base["n_races"]
+    if scope == "season":
+        base["era_band"] = base["year"].map(_era_band)
+    else:
+        debut = df.groupby("driverId")["year"].min().rename("debut_year")
+        base = base.merge(debut, on="driverId", how="left")
+        base["era_band"] = base["debut_year"].map(_era_band)
+        base = base.drop(columns=["debut_year"])
+
+    Z_NAMES = {
+        "win_rate": "z_win",
+        "podium_rate": "z_podium",
+        "top10_rate": "z_top10",
+        "dnf_rate": "z_dnf",
+        "qual_beat_rate": "z_qual_beat",
+        "avg_pos_gain": "z_pos_gain",
+        "pos_sd": "z_pos_sd",
+    }
+    for measure, z_name in Z_NAMES.items():
+        base[z_name] = _zscore_within_era(base[measure], base["era_band"])
+    return base
+
