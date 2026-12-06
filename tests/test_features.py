@@ -64,3 +64,32 @@ def test_constructor_form_uses_only_prior_races(driver_race, master):
         if checked >= 25:
             break
     assert checked >= 20
+
+
+def test_qualifying_time_parsed_to_seconds(driver_race):
+    sub = driver_race[driver_race["qual_q1_s"].notna()]
+    assert len(sub) > 9000
+    assert sub["qual_q1_s"].between(15, 1100).all()
+    sample = sub.iloc[0]
+    assert pd.notna(sample["q1"])
+    mins = int(str(sample["q1"]).split(":")[0])
+    assert sample["qual_q1_s"] == pytest.approx(
+        mins * 60 + float(str(sample["q1"]).split(":")[1])
+    )
+
+
+def test_era_band_and_context_columns(driver_race):
+    assert set(driver_race["era_band"]) == {"1950-1993", "1994-2010", "2011+"}
+    assert driver_race["year"].between(1950, 2024).all()
+
+
+def test_grid_zero_becomes_nan_with_flag(driver_race):
+    zero = pd.read_parquet("data/staging/results.parquet")
+    zero = zero[zero["grid"] == 0]
+    assert len(zero) > 1600
+    merged = driver_race.merge(
+        zero[["resultId"]], on="resultId", how="inner"
+    )
+    assert merged["grid"].isna().all()
+    assert merged["pit_lane_start"].all()
+    assert not driver_race.loc[driver_race["grid"].notna(), "pit_lane_start"].any()
