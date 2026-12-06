@@ -82,3 +82,85 @@ def _zscore_within_era(s: pd.Series, band: pd.Series) -> pd.Series:
         return (g - mu) / sd
 
     return s.groupby(band, dropna=False).transform(z)
+# --------------------------------------------------------------- driver-race
+
+
+def build_driver_race(master: pd.DataFrame) -> pd.DataFrame:
+    df = master.copy()
+    df["_race_order"] = _race_order(df)
+
+    raw_grid = df["grid"]
+    df["pit_lane_start"] = raw_grid == 0
+    df["grid"] = raw_grid.replace(0, np.nan)
+    df["grid_tier"] = np.select(
+        [raw_grid.between(1, 3), raw_grid.between(4, 10), raw_grid >= 11],
+        ["p1_3", "p4_10", "p11p"],
+        default="unknown",
+    )
+
+    for q in ["q1", "q2", "q3"]:
+        df[f"qual_{q}_s"] = df[q].map(_to_seconds)
+
+    # constructor form: mean finishing position per constructor-race,
+    # then prior 5 races only (shift -> current race excluded)
+    cr = (
+        df.groupby(["constructorId", "_race_order"], as_index=False)["positionOrder"]
+        .mean()
+        .sort_values(["constructorId", "_race_order"])
+    )
+    cr["constructor_form"] = cr.groupby("constructorId")["positionOrder"].transform(
+        _rolling_prior
+    )
+    df = df.merge(
+        cr[["constructorId", "_race_order", "constructor_form"]],
+        on=["constructorId", "_race_order"],
+        how="left",
+        validate="m:1",
+    )
+
+    # constructor championship points ENTERING this race
+    cs = pd.read_parquet(STAGING_DIR / "constructor_standings.parquet")
+    races = pd.read_parquet(STAGING_DIR / "races.parquet")[
+        ["raceId", "year", "round"]
+    ]
+    cs = cs.merge(races, on="raceId", how="left", validate="m:1")
+    cs = cs.drop_duplicates(subset=["constructorId", "raceId"])
+    cs = cs.sort_values(["constructorId", "year", "round"])
+    entering = cs.groupby(["constructorId", "year"])["points"].shift(1)
+    cs["constructor_standings_pts_entering"] = entering.fillna(0.0)
+    df = df.merge(
+        cs[["constructorId", "raceId", "constructor_standings_pts_entering"]],
+        on=["constructorId", "raceId"],
+        how="left",
+        validate="m:1",
+    )
+
+    df["team_tier"] = np.select(
+        [
+            df["constructor_form"].isna(),
+            df["constructor_form"] <= 6,
+            df["constructor_form"] <= 12,
+        ],
+        ["unknown", "top", "mid"],
+        default="back",
+    )
+
+    # driver form: finish percentile within each race, prior 5 races only
+    df = df.sort_values(["driverId", "_race_order", "resultId"])
+    df["pos_pct"] = df.groupby("_race_order")["positionOrder"].rank(pct=True)
+    df["driver_form_pct"] = df.groupby("driverId")["pos_pct"].transform(_rolling_prior)
+    df["driver_starts_entering"] = df.groupby("driverId").cumcount()
+
+    race_age = (df["race_date"] - df["driver_dob"]).dt.days / 365.25
+    df["age_entering"] = race_age.round(1)
+    df["era_band"] = df["year"].map(_era_band)
+    df["circuit_alt"] = df["alt"]
+    df["circuit_id"] = df["circuitId"]
+
+    df = df.set_index("resultId").reindex(master["resultId"]).reset_index()
+    assert_leak_free(FEATURE_COLS)
+    missing = [c for c in FEATURE_COLS if c not in df.columns]
+    if missing:
+        raise AssertionError(f"feature columns missing from table: {missing}")
+    return df
+
