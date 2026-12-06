@@ -222,3 +222,7 @@ def build_profiles(master: pd.DataFrame, scope: str = "season") -> pd.DataFrame:
         base[z_name] = _zscore_within_era(base[measure], base["era_band"])
     return base
 
+
+
+def build_career_profiles(master: pd.DataFrame) -> pd.DataFrame:
+    return build_profiles(master, scope="career")
