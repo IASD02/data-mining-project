@@ -28,3 +28,41 @@ contributes to its own row.
 **Labels (never features):** `finish_tier` (win / podium / top10 / none by
 `positionOrder`, DNFs forced to `none`), `is_dnf`, `dnf_cause`
 (mechanical / crash / other).
+
+## 2. `driver_profiles` — driver × season (+ career file)
+
+| Column | Definition |
+|---|---|
+| `n_races`, `starts` | races started in the season |
+| `win_rate`, `podium_rate`, `top10_rate` | share of starts with that `finish_tier` |
+| `dnf_rate` | share of starts with `is_dnf` |
+| `qual_beat_rate` | share of races (qualifying known) where final position < qualifying position |
+| `avg_pos_gain` | mean `grid − positionOrder` over classified finishes with grid > 0 |
+| `pos_sd` | std of finishing position (consistency) over classified finishes |
+| `z_*` | each measure standardized **within `era_band`** (mean 0, sd 1) — era effects controlled |
+
+Career file: same measures over the whole career; `era_band` = band of the
+driver's debut year. Rates over full career are **historical aggregates** —
+legal for clustering (no target), but *not* a classification feature
+(except in live prediction where history up to date T would be used).
+
+## 3. `teammate_pairs` — season × constructor × driver
+
+Only pairings with **≥ 8 shared races, ≥ 5 shared classified finishes, ≥ 5
+shared qualifying sessions**. Partner = the other driver with the most shared
+races in that constructor-season.
+
+| Column | Definition |
+|---|---|
+| `shared_races` | races both drivers entered for that constructor |
+| `quali_win_rate` | share of shared qualifying sessions with the better grid slot |
+| `race_battle_win_rate` | share of shared *classified* races finishing ahead |
+| `points_pct_diff` | `(Σpts_self − Σpts_partner) / Σpts_both` over shared races (same scoring system → era-safe) |
+| `wilcoxon_p` | paired Wilcoxon signed-rank test on finishing positions across shared classified races |
+
+## Leakage rule
+
+`assert_leak_free(columns)` is called by every analysis stage. It raises
+`AssertionError` if a column is either a post-race outcome
+(`POST_RACE_COLS`) or outside `ALLOWED_FEATURES`. Changelog: see
+`CHANGELOG.md`.
