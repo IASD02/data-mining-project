@@ -1,0 +1,55 @@
+{
+  "thresholds": {
+    "run_a_support": 0.02,
+    "run_b_support": 0.05,
+    "min_confidence": 0.35,
+    "min_lift": 1.2,
+    "top_n": 30,
+    "amended": "2026-11-27: original conf 0.6 unattainable for positive outcomes (base win 0.047/podium 0.095)"
+  },
+  "run_a": {
+    "rows": 11496,
+    "n_rules": 73,
+    "kept_top": 30,
+    "consequents_kept": {
+      "out_top10": 13,
+      "out_none": 10,
+      "out_podium": 5,
+      "out_win": 2
+    },
+    "top_rule": [
+      {
+        "rank": 1,
+        "run": "A (1996+)",
+        "antecedent": "form_q1 & grid_p1_3 & team_top",
+        "consequent": "out_win",
+        "support": 0.024704244954766877,
+        "confidence": 0.3669250645994832,
+        "lift": 7.753989968080256
+      }
+    ]
+  },
+  "run_b": {
+    "rows": 5980,
+    "n_rules": 100,
+    "kept_top": 30,
+    "consequents_kept": {
+      "out_none": 16,
+      "out_top10": 12,
+      "out_podium": 2
+    },
+    "top_rule": [
+      {
+        "rank": 1,
+        "run": "B (2011+ \u2014 pit bins descriptive only)",
+        "antecedent": "era_2011plus & grid_p1_3",
+        "consequent": "out_podium",
+        "support": 0.05351170568561873,
+        "confidence": 0.37383177570093457,
+        "lift": 3.9082412914188613
+      }
+    ],
+    "label": "descriptive-not-predictive (pit bins concurrent with the race outcome)"
+  },
+  "vocabulary_note": "items: grid tier, team tier, era band, form quartile, pit bin (B only) -> outcome"
+}

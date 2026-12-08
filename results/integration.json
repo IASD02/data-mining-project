@@ -1,0 +1,169 @@
+{
+  "headline": "Car factors dominate F1 outcomes: car features carry 74% of grouped permutation importance across the three models (driver 18%, context 8%); the strongest pure-car rule (grid_p1_3 & team_top -> out_win) reaches lift 7.5, while driver form only adds 0.2 lift on top of the same car context; teammate battles independently confirm a pure-driver effect (Fernando Alonso: 10 significant pairings at p<0.05).",
+  "grouped_importance": {
+    "finish_tier": {
+      "best_model": "random_forest",
+      "macro_f1": 0.576,
+      "share_car": 0.9037350172272467,
+      "share_driver": 0.15853801851605775,
+      "share_context": -0.06227303574330453
+    },
+    "is_dnf": {
+      "best_model": "random_forest",
+      "macro_f1": 0.5925,
+      "share_car": 0.7602843201715465,
+      "share_driver": 0.05642941083577693,
+      "share_context": 0.18328626899267655
+    },
+    "dnf_cause": {
+      "best_model": "hist_gradient_boosting",
+      "macro_f1": 0.4087,
+      "share_car": 0.5450585517452871,
+      "share_driver": 0.32209873512356013,
+      "share_context": 0.13284271313115278
+    }
+  },
+  "averages": {
+    "car": 0.73635929638136,
+    "driver": 0.1790220548251316,
+    "context": 0.08461864879350826
+  },
+  "top_teammates": [
+    {
+      "driverId": 4,
+      "name": "Fernando Alonso",
+      "n_pairings": 15,
+      "total_shared_races": 295,
+      "weighted_race_win_rate": 0.7845446324415993,
+      "constructors_beaten": 5,
+      "significant_pairings": 10
+    },
+    {
+      "driverId": 30,
+      "name": "Michael Schumacher",
+      "n_pairings": 10,
+      "total_shared_races": 179,
+      "weighted_race_win_rate": 0.7276613051752717,
+      "constructors_beaten": 3,
+      "significant_pairings": 5
+    },
+    {
+      "driverId": 20,
+      "name": "Sebastian Vettel",
+      "n_pairings": 14,
+      "total_shared_races": 272,
+      "weighted_race_win_rate": 0.6583000323998379,
+      "constructors_beaten": 3,
+      "significant_pairings": 5
+    },
+    {
+      "driverId": 830,
+      "name": "Max Verstappen",
+      "n_pairings": 9,
+      "total_shared_races": 176,
+      "weighted_race_win_rate": 0.8390676242948971,
+      "constructors_beaten": 2,
+      "significant_pairings": 4
+    },
+    {
+      "driverId": 3,
+      "name": "Nico Rosberg",
+      "n_pairings": 9,
+      "total_shared_races": 171,
+      "weighted_race_win_rate": 0.5290627736285224,
+      "constructors_beaten": 2,
+      "significant_pairings": 3
+    },
+    {
+      "driverId": 8,
+      "name": "Kimi R\u00e4ikk\u00f6nen",
+      "n_pairings": 11,
+      "total_shared_races": 207,
+      "weighted_race_win_rate": 0.4772179822797896,
+      "constructors_beaten": 3,
+      "significant_pairings": 3
+    },
+    {
+      "driverId": 847,
+      "name": "George Russell",
+      "n_pairings": 5,
+      "total_shared_races": 111,
+      "weighted_race_win_rate": 0.6579126697547751,
+      "constructors_beaten": 2,
+      "significant_pairings": 2
+    },
+    {
+      "driverId": 846,
+      "name": "Lando Norris",
+      "n_pairings": 6,
+      "total_shared_races": 128,
+      "weighted_race_win_rate": 0.6286591880341881,
+      "constructors_beaten": 1,
+      "significant_pairings": 2
+    },
+    {
+      "driverId": 1,
+      "name": "Lewis Hamilton",
+      "n_pairings": 17,
+      "total_shared_races": 340,
+      "weighted_race_win_rate": 0.6196901559305948,
+      "constructors_beaten": 2,
+      "significant_pairings": 2
+    },
+    {
+      "driverId": 18,
+      "name": "Jenson Button",
+      "n_pairings": 10,
+      "total_shared_races": 184,
+      "weighted_race_win_rate": 0.6011760675563425,
+      "constructors_beaten": 4,
+      "significant_pairings": 2
+    }
+  ],
+  "strongest_rules": {
+    "run_a": {
+      "car": {
+        "antecedent": "grid_p1_3 & team_top",
+        "consequent": "out_win",
+        "support": 0.025313152400835,
+        "confidence": 0.3561811505507956,
+        "lift": 7.526945784433725
+      },
+      "driver": {
+        "antecedent": "form_q1 & grid_p1_3 & team_top",
+        "consequent": "out_win",
+        "support": 0.0247042449547668,
+        "confidence": 0.3669250645994832,
+        "lift": 7.753989968080256
+      }
+    },
+    "run_b": {
+      "car": {
+        "antecedent": "era_2011plus & grid_p1_3",
+        "consequent": "out_podium",
+        "support": 0.0535117056856187,
+        "confidence": 0.3738317757009345,
+        "lift": 3.908241291418861
+      },
+      "driver": {
+        "antecedent": "era_2011plus & form_q2 & grid_p4_10 & team_mid",
+        "consequent": "out_top10",
+        "support": 0.0678929765886287,
+        "confidence": 0.6710743801652893,
+        "lift": 2.0055096418732785
+      }
+    }
+  },
+  "association": {
+    "run_a_n": 30,
+    "run_b_n": 30
+  },
+  "source_files": [
+    "classification/importance.csv",
+    "classification/metrics.json",
+    "clustering/summary.json",
+    "teammates/leaderboard.csv",
+    "association/rules_run_a.csv",
+    "association/rules_run_b.csv"
+  ]
+}

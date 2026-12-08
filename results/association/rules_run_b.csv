@@ -1,0 +1,31 @@
+rank,run,antecedent,consequent,support,confidence,lift
+1,B (2011+ — pit bins descriptive only),era_2011plus & grid_p1_3,out_podium,0.05351170568561873,0.37383177570093457,3.9082412914188613
+2,B (2011+ — pit bins descriptive only),grid_p1_3,out_podium,0.05351170568561873,0.37383177570093457,3.9082412914188613
+3,B (2011+ — pit bins descriptive only),grid_p4_10 & pit_2 & team_mid,out_top10,0.05301003344481605,0.6831896551724138,2.0417162108600873
+4,B (2011+ — pit bins descriptive only),era_2011plus & grid_p4_10 & pit_2 & team_mid,out_top10,0.05301003344481605,0.6831896551724138,2.0417162108600873
+5,B (2011+ — pit bins descriptive only),era_2011plus & form_q2 & grid_p4_10 & team_mid,out_top10,0.06789297658862876,0.6710743801652893,2.0055096418732785
+6,B (2011+ — pit bins descriptive only),form_q2 & grid_p4_10 & team_mid,out_top10,0.06789297658862876,0.6710743801652893,2.0055096418732785
+7,B (2011+ — pit bins descriptive only),form_q2 & grid_p4_10,out_top10,0.07859531772575251,0.6491712707182321,1.9400520734108087
+8,B (2011+ — pit bins descriptive only),era_2011plus & form_q2 & grid_p4_10,out_top10,0.07859531772575251,0.6491712707182321,1.9400520734108087
+9,B (2011+ — pit bins descriptive only),grid_p4_10 & team_mid,out_top10,0.1245819397993311,0.6335034013605442,1.893228555790132
+10,B (2011+ — pit bins descriptive only),era_2011plus & grid_p4_10 & team_mid,out_top10,0.1245819397993311,0.6335034013605442,1.893228555790132
+11,B (2011+ — pit bins descriptive only),era_2011plus & grid_p4_10 & pit_2,out_top10,0.07993311036789298,0.6264744429882045,1.8722224732980826
+12,B (2011+ — pit bins descriptive only),grid_p4_10 & pit_2,out_top10,0.07993311036789298,0.6264744429882045,1.8722224732980826
+13,B (2011+ — pit bins descriptive only),form_q4 & grid_p11p & pit_le1 & team_back,out_none,0.06672240802675586,0.9410377358490567,1.8030777508418323
+14,B (2011+ — pit bins descriptive only),era_2011plus & form_q4 & grid_p11p & pit_le1 & team_back,out_none,0.06672240802675586,0.9410377358490567,1.8030777508418323
+15,B (2011+ — pit bins descriptive only),form_q4 & grid_p11p & pit_2 & team_back,out_none,0.0705685618729097,0.9315673289183224,1.7849319535186055
+16,B (2011+ — pit bins descriptive only),era_2011plus & form_q4 & grid_p11p & pit_2 & team_back,out_none,0.0705685618729097,0.9315673289183224,1.7849319535186055
+17,B (2011+ — pit bins descriptive only),era_2011plus & form_q4 & grid_p11p & pit_le1,out_none,0.06856187290969899,0.9297052154195011,1.7813640462059008
+18,B (2011+ — pit bins descriptive only),form_q4 & grid_p11p & pit_le1,out_none,0.06856187290969899,0.9297052154195011,1.7813640462059008
+19,B (2011+ — pit bins descriptive only),form_q4 & grid_p11p & team_back,out_none,0.1882943143812709,0.9282769991755977,1.7786275088337309
+20,B (2011+ — pit bins descriptive only),era_2011plus & form_q4 & grid_p11p & team_back,out_none,0.1882943143812709,0.9282769991755977,1.7786275088337309
+21,B (2011+ — pit bins descriptive only),form_q4 & grid_p11p & pit_2,out_none,0.0714046822742475,0.9262472885032539,1.7747384765297847
+22,B (2011+ — pit bins descriptive only),era_2011plus & form_q4 & grid_p11p & pit_2,out_none,0.0714046822742475,0.9262472885032539,1.7747384765297847
+23,B (2011+ — pit bins descriptive only),form_q4 & grid_p11p,out_none,0.19147157190635453,0.9196787148594378,1.7621527442676828
+24,B (2011+ — pit bins descriptive only),era_2011plus & form_q4 & grid_p11p,out_none,0.19147157190635453,0.9196787148594378,1.7621527442676828
+25,B (2011+ — pit bins descriptive only),form_q4 & grid_p11p & pit_3plus & team_back,out_none,0.05100334448160535,0.9077380952380952,1.7392738896263407
+26,B (2011+ — pit bins descriptive only),era_2011plus & form_q4 & grid_p11p & pit_3plus & team_back,out_none,0.05100334448160535,0.9077380952380952,1.7392738896263407
+27,B (2011+ — pit bins descriptive only),era_2011plus & grid_p4_10,out_top10,0.19280936454849498,0.5770770770770771,1.7245981613797707
+28,B (2011+ — pit bins descriptive only),grid_p4_10,out_top10,0.19280936454849498,0.5770770770770771,1.7245981613797707
+29,B (2011+ — pit bins descriptive only),form_q4 & grid_p11p & pit_3plus,out_none,0.05150501672240803,0.8979591836734695,1.7205369812135045
+30,B (2011+ — pit bins descriptive only),era_2011plus & form_q4 & grid_p11p & pit_3plus,out_none,0.05150501672240803,0.8979591836734695,1.7205369812135045
