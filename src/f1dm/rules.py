@@ -120,7 +120,13 @@ def mine_rules(
     if freq.empty:
         return pd.DataFrame(columns=_EMPTY_COLUMNS)
 
-    rules = association_rules(freq, metric="lift", min_threshold=1.0)
+    rules = association_rules(
+    freq,
+    metric="lift",
+    min_threshold=1.0,
+    return_metrics=["support", "confidence", "lift"]
+
+)
     keep = (
         (rules["lift"] >= min_lift)
         & (rules["confidence"] >= min_conf)
