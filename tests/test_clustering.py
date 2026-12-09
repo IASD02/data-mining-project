@@ -87,3 +87,26 @@ def test_beaten_constructors_only_count_wins():
     for row in lb.itertuples():
         expected = int(per_driver_wins.get(row.driverId, 0))
         assert row.constructors_beaten == expected
+
+
+def test_leaderboard_zero_quali_shared_does_not_warn():
+    import warnings
+
+    pairs = pd.DataFrame(
+        {
+            "driverId": [1, 1],
+            "partner_driverId": [2, 3],
+            "constructorId": [10, 11],
+            "year": [2010, 2011],
+            "shared_races": [10, 10],
+            "quali_shared": [0, 0],
+            "race_battle_win_rate": [0.6, 0.7],
+            "quali_win_rate": [0.5, 0.5],
+            "wilcoxon_p": [0.01, 0.02],
+        }
+    )
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        lb = build_leaderboard(pairs, min_shared=8)
+    assert len(lb) == 1
+    assert np.isnan(lb["weighted_quali_win_rate"].iloc[0])

@@ -68,7 +68,55 @@ def test_builds_outputs_from_real_results(tmp_path):
     assert ranks == sorted(ranks, reverse=True)
 
     rules = summary["strongest_rules"]["run_a"]
-    assert rules["car"]["lift"] >= rules["car"]["lift"]  # car rule exists
+    assert rules["car"] is not None
+    assert rules["car"]["lift"] >= 1.2
     assert "form_" not in rules["car"]["antecedent"]
     assert "form_" in rules["driver"]["antecedent"]
     assert rules["driver"]["lift"] >= 1.2
+
+
+def test_headline_tolerates_empty_mates_and_missing_rules():
+    rules = {
+        "run_a": {"car": None, "driver": None},
+        "run_b": {"car": None, "driver": None},
+    }
+    grouped = {
+        "finish_tier": {"share_car": 0.7, "share_driver": 0.2,
+                        "share_context": 0.1},
+    }
+    headline = integrate.build_headline(grouped, [], rules)
+    assert isinstance(headline, str)
+    assert len(headline) > 40
+
+
+def test_write_md_tolerates_missing_rules_and_empty_mates(tmp_path):
+    out = tmp_path / "out"
+    summary = integrate.run(results_dir=Path("results"), out_dir=out)
+    summary["top_teammates"] = []
+    summary["strongest_rules"] = {
+        "run_a": {"car": None, "driver": None},
+        "run_b": {"car": None, "driver": None},
+    }
+    md = integrate._write_md(summary)
+    assert isinstance(md, str) and len(md) > 500
+
+
+def test_run_survives_empty_rules_and_no_significant_pairings(tmp_path):
+    import shutil
+
+    import pandas as pd
+
+    dst = tmp_path / "results"
+    shutil.copytree(Path("results"), dst)
+    header = "rank,run,antecedent,consequent,support,confidence,lift\n"
+    for run in ("a", "b"):
+        (dst / "association" / f"rules_run_{run}.csv").write_text(header)
+    lb = pd.read_csv(dst / "teammates/leaderboard.csv")
+    lb["significant_pairings"] = 0
+    lb.to_csv(dst / "teammates/leaderboard.csv", index=False)
+
+    out = tmp_path / "out"
+    summary = integrate.run(results_dir=dst, out_dir=out)
+    assert summary["top_teammates"] == []
+    assert (out / "integration.md").exists()
+    assert len(summary["headline"]) > 40

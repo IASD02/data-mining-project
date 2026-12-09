@@ -91,6 +91,12 @@ def build_leaderboard(pairings: pd.DataFrame, min_shared: int = 8) -> pd.DataFra
         shared = group["shared_races"]
         qshared = group["quali_shared"]
         wins = group["race_battle_win_rate"] > 0.5
+        qtotal = qshared.sum()
+        weighted_quali = (
+            float((group["quali_win_rate"] * qshared).sum() / qtotal)
+            if qtotal > 0
+            else float("nan")
+        )
         return pd.Series(
             {
                 "n_pairings": len(group),
@@ -100,9 +106,7 @@ def build_leaderboard(pairings: pd.DataFrame, min_shared: int = 8) -> pd.DataFra
                 "weighted_race_win_rate": float(
                     (group["race_battle_win_rate"] * shared).sum() / shared.sum()
                 ),
-                "weighted_quali_win_rate": float(
-                    (group["quali_win_rate"] * qshared).sum() / qshared.sum()
-                ),
+                "weighted_quali_win_rate": weighted_quali,
                 "constructors_beaten": int(
                     group.loc[wins, "constructorId"].nunique()
                 ),

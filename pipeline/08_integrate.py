@@ -118,23 +118,63 @@ def strongest_rules(results_dir: Path) -> dict:
     return out
 
 
+def _rule_phrase(car: dict | None, driver: dict | None) -> str:
+    if car is None:
+        return "no pure-car rule met the mining thresholds"
+    text = (
+        f"the strongest pure-car rule ({car['antecedent']} -> "
+        f"{car['consequent']}) reaches lift {car['lift']:.1f}"
+    )
+    if driver is None:
+        return text + ", while no driver-form rule met the mining thresholds"
+    return text + (
+        f", while driver form only adds {driver['lift'] - car['lift']:.1f} "
+        "lift on top of the same car context"
+    )
+
+
+def _mate_phrase(mates: list[dict]) -> str:
+    if not mates:
+        return "no teammate pairing reached the significance threshold"
+    top = mates[0]
+    return (
+        "teammate battles independently confirm a pure-driver effect "
+        f"({top['name']}: {top['significant_pairings']} significant "
+        "pairings at p<0.05)"
+    )
+
+
 def build_headline(grouped: dict, mates: list[dict], rules: dict) -> str:
     avg_car = np.mean([g["share_car"] for g in grouped.values()])
     avg_driver = np.mean([g["share_driver"] for g in grouped.values()])
     avg_context = np.mean([g["share_context"] for g in grouped.values()])
-    car = rules["run_a"]["car"]
-    driver = rules["run_a"]["driver"]
-    top = mates[0]
+    car = rules.get("run_a", {}).get("car")
+    driver = rules.get("run_a", {}).get("driver")
     return (
         f"Car factors dominate F1 outcomes: car features carry {avg_car:.0%} "
         f"of grouped permutation importance across the three models (driver "
-        f"{avg_driver:.0%}, context {avg_context:.0%}); the strongest "
-        f"pure-car rule ({car['antecedent']} -> {car['consequent']}) reaches "
-        f"lift {car['lift']:.1f}, while driver form only adds "
-        f"{driver['lift'] - car['lift']:.1f} lift on top of the same car "
-        f"context; teammate battles independently confirm a pure-driver "
-        f"effect ({top['name']}: {top['significant_pairings']} significant "
-        f"pairings at p<0.05)."
+        f"{avg_driver:.0%}, context {avg_context:.0%}); "
+        f"{_rule_phrase(car, driver)}; {_mate_phrase(mates)}."
+    )
+
+
+def _increment_sentence(run_a: dict) -> str:
+    car = run_a.get("car")
+    driver = run_a.get("driver")
+    if car is None:
+        return (
+            "No pure-car association rule met the mining thresholds, so the "
+            "lift increment attributable to driver form could not be computed."
+        )
+    if driver is None:
+        return (
+            f"The pure-car head rule reaches lift {car['lift']:.2f}; no "
+            "driver-form rule met the mining thresholds for comparison."
+        )
+    return (
+        "Adding driver form to the pure-car head rule moves it from lift "
+        f"{car['lift']:.2f} to {driver['lift']:.2f} — the form increment over "
+        "an already-dominant car/start context is real but small."
     )
 
 
@@ -219,12 +259,8 @@ def _write_md(summary: dict) -> str:
         "",
         f"Run A mined {summary['association']['run_a_n']} rules, Run B "
         f"{summary['association']['run_b_n']} (thresholds documented in "
-        "`docs/methods/association.md`). Adding driver form to the pure-car "
-        "head rule moves it from lift "
-        f"{summary['strongest_rules']['run_a']['car']['lift']:.2f} to "
-        f"{summary['strongest_rules']['run_a']['driver']['lift']:.2f} — the "
-        "form increment over an already-dominant car/start context is real "
-        "but small.",
+        "`docs/methods/association.md`). "
+        f"{_increment_sentence(summary['strongest_rules']['run_a'])}",
         "",
         "## Integrated reading",
         "",
@@ -287,10 +323,16 @@ def run(results_dir: Path = Path("results"),
 
     print(f"integration -> {out_dir}/integration.md + .json")
     print("headline:", summary["headline"])
-    print(f"top teammate: {mates[0]['name']} "
-          f"({mates[0]['significant_pairings']} significant pairings)")
-    print(f"strongest car rule lift {rules['run_a']['car']['lift']:.2f} / "
-          f"driver rule lift {rules['run_a']['driver']['lift']:.2f}")
+    if mates:
+        print(f"top teammate: {mates[0]['name']} "
+              f"({mates[0]['significant_pairings']} significant pairings)")
+    else:
+        print("top teammate: none reached significance")
+    car_rule = rules["run_a"]["car"]
+    driver_rule = rules["run_a"]["driver"]
+    car_lift = f"{car_rule['lift']:.2f}" if car_rule else "n/a"
+    driver_lift = f"{driver_rule['lift']:.2f}" if driver_rule else "n/a"
+    print(f"strongest car rule lift {car_lift} / driver rule lift {driver_lift}")
     return summary
 
 

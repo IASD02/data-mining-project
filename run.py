@@ -12,6 +12,7 @@ import argparse
 import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -35,6 +36,33 @@ WIPE_DIRS = [
 ]
 
 
+def backup_targets(targets, backup_root: Path):
+    """Move existing targets into backup_root, returning (original, backup)."""
+    backups = []
+    for i, target in enumerate(targets):
+        target = Path(target)
+        if not target.exists():
+            continue
+        backup = Path(backup_root) / f"{i}_{target.name}"
+        shutil.move(str(target), str(backup))
+        backups.append((target, backup))
+    return backups
+
+
+def restore_targets(backups) -> None:
+    """Put each backed-up directory back, replacing whatever is present."""
+    for original, backup in backups:
+        if not Path(backup).exists():
+            continue
+        original = Path(original)
+        if original.exists():
+            if original.is_dir():
+                shutil.rmtree(original)
+            else:
+                original.unlink()
+        shutil.move(str(backup), str(original))
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -44,24 +72,32 @@ def main() -> int:
     )
     args = parser.parse_args()
 
+    backup_root = Path(tempfile.mkdtemp(prefix="f1dm-wipe-"))
+    backups = []
     if args.force:
+        backups = backup_targets(
+            [ROOT / rel for rel in WIPE_DIRS], backup_root
+        )
         for rel in WIPE_DIRS:
-            target = ROOT / rel
-            if target.exists():
-                shutil.rmtree(target)
+            if not (ROOT / rel).exists():
                 print(f"wiped {rel}")
 
     for i, stage in enumerate(STAGES, 1):
         script = ROOT / "pipeline" / f"{stage}.py"
         if not script.exists():
             print(f"missing stage script: {script}", file=sys.stderr)
+            restore_targets(backups)
+            shutil.rmtree(backup_root, ignore_errors=True)
             return 2
         print(f"[{i}/{len(STAGES)}] {stage}", flush=True)
         proc = subprocess.run([sys.executable, str(script)], cwd=ROOT)
         if proc.returncode != 0:
             print(f"FAILED {stage} (exit {proc.returncode})", file=sys.stderr)
+            restore_targets(backups)
+            shutil.rmtree(backup_root, ignore_errors=True)
             return proc.returncode
 
+    shutil.rmtree(backup_root, ignore_errors=True)
     print(f"OK: all {len(STAGES)} stages completed")
     return 0
 
